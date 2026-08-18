@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+
+# Env
+.env
+
+# Logs
+logs/
+
+# Fixture projects have their own git history — not tracked by this repo
+readmegen-workspace/fixtures/*/
+
+# Playwright MCP session artifacts
+.playwright-mcp/

@@ -1,0 +1,101 @@
+Python 프로젝트를 초기화해줘. 패키지 매니저는 uv를 사용해.
+
+필요한 파일들:
+1. pyproject.toml - 프로젝트 설정 (dependencies: httpx, websockets, python-dotenv, psycopg2-binary, slack-sdk)
+2. .env.example - 환경변수 템플릿 (아래 내용 그대로 복사)
+3. .gitignore - Python + .env + __pycache__ + logs/ + .venv/
+4. main.py - 엔트리포인트 (async main 함수 골격만)
+5. config.py - .env에서 환경변수를 읽어 frozen dataclass로 관리하는 설정 모듈
+6. CLAUDE.md - 프로젝트 설명 파일
+
+.env.example 내용 (DB 관련 변수는 다음 레슨 "데이터베이스 설정"에서 추가합니다):
+# Kiwoom REST API
+# 모의투자용 앱키/시크릿키/계좌번호를 발급받아 아래 3개에 입력하고, KIWOOM_USE_MOCK=true로 둡니다.
+KIWOOM_APP_KEY=skGzufWHHuJ9hziG7jxIu5ET8IbNdQaJOE7yEAzDNGo
+KIWOOM_SECRET_KEY=dygQlO3M5m8FmCFC3LNqgZY2R-cQFRkLUbCIqaitzpE
+KIWOOM_ACCOUNT_NO=81326923
+ KIWOOM_USE_MOCK=true
+
+# Claude Code CLI / AI 모델 (진입 판단에만 사용)
+ENTRY_MODEL=claude-sonnet-5
+ENTRY_AGENT_TIMEOUT_SEC=180.0
+
+# Slack 알림
+SLACK_BOT_TOKEN=xoxb-your-token
+SLACK_CHANNEL_CONDITION=#stock-condition
+SLACK_CHANNEL_HEALTH=#stock-health
+
+# 매매 설정
+TRADE_AMOUNT=500000
+MAX_POSITIONS=3
+MAX_DAILY_LOSS=300000
+
+# 포지션 가드
+GUARD_INTERVAL_SEC=5
+
+# 분할매수/매도
+SPLIT_TRADE_ENABLED=true
+TRANCHE1_BUY_RATIO=0.6
+TRANCHE2_PULLBACK_PCT=-0.5
+TRANCHE2_MOMENTUM_PCT=0.3
+TRANCHE2_TIMEOUT_SEC=180
+QUICK_TARGET_PCT=1.5
+QUICK_TARGET_SELL_RATIO=0.4
+
+# 진입/청산 파라미터 (STRATEGY_MAP 미등록 조건식에 쓰이는 기본 전략)
+TARGET_PCT=2.5
+STOP_LOSS_PCT=-1.5
+MAX_HOLD_MINUTES=15
+MIN_CONFIDENCE=0.70
+CHASE_BUY_LIMIT_PCT=1.0
+SKIP_BEFORE_MIN=5
+SKIP_AFTER_HOUR=14
+
+# 트레일링 스탑
+TRAILING_ACTIVATE_PCT=1.0
+TRAILING_DROP_PCT=0.7
+
+# 조건식 모니터링
+CONDITION_IDS=
+
+config.py는 python-dotenv로 .env를 로드한 뒤, 모듈 수준 상수로 환경변수를 노출하는 구조로 만들어줘.
+(다른 모듈에서 `import config` 후 `config.APP_KEY`, `config.TRADE_AMOUNT` 처럼 직접 접근한다.)
+
+Kiwoom API 키/계좌:
+- APP_KEY    = KIWOOM_APP_KEY
+- SECRET_KEY = KIWOOM_SECRET_KEY
+- ACCOUNT_NO = KIWOOM_ACCOUNT_NO
+- USE_MOCK   = (KIWOOM_USE_MOCK == "true")
+- BASE_URL   = "https://mockapi.kiwoom.com" if USE_MOCK else "https://api.kiwoom.com"
+  (모의/운영은 USE_MOCK 하나로 전환 — 해당 환경의 키를 같은 슬롯에 넣어 사용)
+
+조건식별 전략 파라미터 (STRATEGY_MAP):
+- config.py 안에 **하드코딩된 dict**로 관리해 (키 = 조건식 이름, 값 = 전략 파라미터 dict).
+- 값 dict 형식: {target_pct, stop_pct, max_hold_min, skip_after_hour, style, (선택) trailing_activate_pct, trailing_drop_pct}
+- _DEFAULT_STRATEGY: 위 .env의 TARGET_PCT/STOP_LOSS_PCT/MAX_HOLD_MINUTES/SKIP_AFTER_HOUR 값으로 구성한 기본 전략
+- get_condition_strategy(condition_name) → STRATEGY_MAP.get(condition_name, _DEFAULT_STRATEGY) 반환
+- 지금은 STRATEGY_MAP을 비워두거나 예시 1~2개만 넣어둔다. Part 05에서 조건식을 만들 때마다 여기에 항목을 추가하면 적용된다.
+
+validate() 함수:
+- APP_KEY, SECRET_KEY 필수 (없으면 에러 발생)
+- CLAUDE_BIN 경로 확인 (shutil.which 또는 os.path.isfile)
+
+CLAUDE.md에는 다음 내용을 포함해줘:
+- 프로젝트 이름: claude-workshop (키움증권 AI 매매 시스템)
+- 목적: 키움증권 REST API를 활용한 AI 주식 자동매매 시스템
+- 핵심 아키텍처:
+  - QuantTradingSystem 오케스트레이터가 전체 흐름을 관리
+  - Claude Code CLI를 subprocess로 호출하여 AI 진입 판단 (entry)
+  - Position Guard가 코드 기반으로 청산 판단 (exit) - 손절/익절/시간제한/트레일링스탑
+  - 분할 매수/매도 전략 (Split Buy/Sell)
+  - Frozen dataclass 모델 사용 (불변 데이터)
+- 기술 스택: Python 3.11+, asyncio, 키움증권 REST API, WebSocket, Supabase, Slack
+- 디렉토리 구조: agents/, market/, trading/, condition/, notifier/, .claude/agents/
+- 모듈 역할:
+  - agents/ - Claude Code CLI subprocess 호출, AI 진입 판단
+  - market/ - 키움증권 REST API 호출, 시세 조회
+  - trading/ - 주문 실행, 포지션 관리, Position Guard
+  - condition/ - 조건 검색 (WebSocket 실시간 수신)
+  - notifier/ - Slack 알림 전송
+  - .claude/agents/ - Claude Code agent 정의 파일
+- 실행 방법: uv run python main.py
