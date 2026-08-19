@@ -10,6 +10,32 @@
         "@playwright/mcp@latest"
       ],
       "env": {}
+    },
+    "supabase": {
+      "type": "stdio",
+      "command": "cmd",
+      "args": [
+        "/c",
+        "npx",
+        "-y",
+        "@supabase/mcp-server-supabase@latest",
+        "--project-ref=qadeqwiapdsindrklhar"
+      ],
+      "env": {
+        "SUPABASE_ACCESS_TOKEN": "${SUPABASE_ACCESS_TOKEN}"
+      }
+    },
+    "kiwoom": {
+      "type": "stdio",
+      "command": "uv",
+      "args": [
+        "--directory",
+        "C:\\Users\\junku\\Desktop\\999.project\\kiwoom_mcp",
+        "run",
+        "python",
+        "server.py"
+      ],
+      "env": {}
     }
   }
 }

@@ -5,5 +5,10 @@
   ],
   "enabledPlugins": {
     "ecc@ecc": true
+  },
+  "permissions": {
+    "allow": [
+      "Bash(uv run python scripts/*)"
+    ]
   }
 }

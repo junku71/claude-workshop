@@ -7,5 +7,7 @@ dependencies = [
     "psycopg2-binary>=2.9.12",
     "python-dotenv>=1.2.3",
     "slack-sdk>=3.43.0",
-    "websockets>=17.0.1",
+    "supabase>=2.31.0",
+    "tzdata>=2026.3",
+    "websockets>=13.0,<16",
 ]

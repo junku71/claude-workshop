@@ -10,8 +10,14 @@ __pycache__/
 # Logs
 logs/
 
+# Position store
+.positions.json
+
 # Fixture projects have their own git history — not tracked by this repo
 readmegen-workspace/fixtures/*/
 
 # Playwright MCP session artifacts
 .playwright-mcp/
+
+# Secrets
+supabase access token.txt

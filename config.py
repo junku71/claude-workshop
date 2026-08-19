@@ -77,6 +77,12 @@ TRAILING_DROP_PCT = _get_float("TRAILING_DROP_PCT", 0.7)
 # --- 조건식 모니터링 ---
 CONDITION_IDS = [c for c in os.getenv("CONDITION_IDS", "").split(",") if c]
 
+# --- Database ---
+DB_ENABLED = _get_bool("DB_ENABLED", False)
+SUPABASE_URL = os.getenv("SUPABASE_URL", "")
+SUPABASE_KEY = os.getenv("SUPABASE_KEY", "")
+DATABASE_URL = os.getenv("DATABASE_URL", "")  # Python 미사용, Next.js 대시보드(Part 10)가 참조
+
 
 @dataclass(frozen=True)
 class StrategyParams:
@@ -101,6 +107,15 @@ STRATEGY_MAP: dict[str, StrategyParams] = {
     # "거래량급증": StrategyParams(
     #     target_pct=3.0, stop_pct=-1.5, max_hold_min=20, skip_after_hour=14, style="momentum",
     # ),
+    "장중스윙_외국인기관동반매수": StrategyParams(
+        target_pct=5.0,
+        stop_pct=-2.5,
+        max_hold_min=300,
+        skip_after_hour=14,
+        style="trailing",
+        trailing_activate_pct=1.5,
+        trailing_drop_pct=1.0,
+    ),
 }
 
 
