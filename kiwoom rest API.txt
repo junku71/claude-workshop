@@ -9,11 +9,7 @@ Python 프로젝트를 초기화해줘. 패키지 매니저는 uv를 사용해.
 6. CLAUDE.md - 프로젝트 설명 파일
 
 .env.example 내용 (DB 관련 변수는 다음 레슨 "데이터베이스 설정"에서 추가합니다):
-# Kiwoom REST API
-# 모의투자용 앱키/시크릿키/계좌번호를 발급받아 아래 3개에 입력하고, KIWOOM_USE_MOCK=true로 둡니다.
-KIWOOM_APP_KEY=skGzufWHHuJ9hziG7jxIu5ET8IbNdQaJOE7yEAzDNGo
-KIWOOM_SECRET_KEY=dygQlO3M5m8FmCFC3LNqgZY2R-cQFRkLUbCIqaitzpE
-KIWOOM_ACCOUNT_NO=81326923
+
  KIWOOM_USE_MOCK=true
 
 # Claude Code CLI / AI 모델 (진입 판단에만 사용)
